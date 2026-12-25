@@ -1,0 +1,12 @@
+{
+  "name": "frnkly",
+  "description": "Agent skills for my own projects.",
+  "owner": { "name": "frnkly", "url": "https://github.com/frnkly" },
+  "plugins": [
+    {
+      "name": "frnkly",
+      "source": "./",
+      "description": "Agent skills for my own projects, starting with a careful code and design review."
+    }
+  ]
+}

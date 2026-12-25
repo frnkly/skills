@@ -1,0 +1,8 @@
+{
+  "name": "frnkly",
+  "description": "Agent skills for my own projects, starting with a careful code and design review.",
+  "author": { "name": "frnkly", "url": "https://github.com/frnkly" },
+  "repository": "https://github.com/frnkly/skills",
+  "license": "MIT",
+  "keywords": ["skills", "code-review", "design-review"]
+}
