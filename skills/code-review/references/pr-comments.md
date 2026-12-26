@@ -76,7 +76,8 @@ earlier markers exist:
    the review, Questions, and Checks to run (how to start each, with why).
    Posting never starts them.
 3. If the verdict is approve with nothing new, post the summary anyway. Keep it
-   to one line, plus any Gaps and resolved findings. That way the PR shows that
+   to one line, plus the risk if medium or high, Gaps, steering text, Checks to
+   run and resolved findings, where there are any. That way the PR shows that
    earlier findings were fixed, and the next re-review knows where to start.
 4. Start every comment with its label and end it with its marker:
    - Inline: `Automated review (Critical): `, `(Major)` or `(Minor)`; for a

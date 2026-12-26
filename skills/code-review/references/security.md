@@ -32,9 +32,9 @@ SKILL.md Step 4. Where two lines seem to apply, the more specific one wins.
   while access control still holds.
 
 Behaviour that already exists doesn't count against a code change: report it as
-pre-existing. A change that sends the same value somewhere new is. A design that
-builds on existing behaviour inherits its weaknesses, so a design review counts
-them.
+pre-existing. A change that sends the same value somewhere new is a new finding.
+A design that builds on existing behaviour inherits its weaknesses, so a design
+review counts them.
 
 ## Sweeps
 

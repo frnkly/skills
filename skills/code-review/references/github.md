@@ -31,7 +31,7 @@ gh api "$R/pulls/$N/commits?per_page=100" --paginate --jq '.[] | .sha[0:7] + " "
 **Temporary worktree at the PR head** (keeps the person's checkout untouched):
 
 ```shell
-git fetch origin <base>                       # so origin/<base> is current
+git fetch origin "+refs/heads/<base>:refs/remotes/origin/<base>"   # make origin/<base> current
 git fetch origin "+pull/$N/head:refs/review/pr-$N"
 git -c core.hooksPath=/dev/null worktree add --detach "/tmp/review-pr-$N" "refs/review/pr-$N"
 # ...review inside /tmp/review-pr-$N...
