@@ -31,9 +31,10 @@ SKILL.md Step 4. Where two lines seem to apply, the more specific one wins.
 - A consent step, rate limit or other safety control is skipped or weakened,
   while access control still holds.
 
-Behaviour that already exists isn't a finding against a code change. A change
-that sends the same value somewhere new is. A design that builds on existing
-behaviour inherits its weaknesses, so a design review counts them.
+Behaviour that already exists doesn't count against a code change: report it as
+pre-existing. A change that sends the same value somewhere new is. A design that
+builds on existing behaviour inherits its weaknesses, so a design review counts
+them.
 
 ## Sweeps
 
@@ -42,6 +43,8 @@ project's languages. A hit is a candidate to prove (SKILL.md Step 5), not a
 finding, and a clean sweep doesn't show the change is safe.
 
 ```shell
+cd "$(git rev-parse --show-toplevel)"   # paths below are relative to here
+
 # What to compare. For a working-tree review use the merge-base SHA alone, and
 # search the untracked files too (git ls-files --others --exclude-standard).
 RANGE='<base>...<head>'

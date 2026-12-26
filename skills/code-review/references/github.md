@@ -31,15 +31,17 @@ gh api "$R/pulls/$N/commits?per_page=100" --paginate --jq '.[] | .sha[0:7] + " "
 **Temporary worktree at the PR head** (keeps the person's checkout untouched):
 
 ```shell
+git fetch origin <base>                       # so origin/<base> is current
 git fetch origin "+pull/$N/head:refs/review/pr-$N"
-git worktree add --detach "/tmp/review-pr-$N" "refs/review/pr-$N"
+git -c core.hooksPath=/dev/null worktree add --detach "/tmp/review-pr-$N" "refs/review/pr-$N"
 # ...review inside /tmp/review-pr-$N...
 git worktree remove --force "/tmp/review-pr-$N"
 git update-ref -d "refs/review/pr-$N"
 ```
 
-Check that `git -C "/tmp/review-pr-$N" rev-parse HEAD` prints the head SHA you
-pinned.
+Keep the `core.hooksPath` setting: without it, a clone that keeps its hooks in
+the repository runs the PR's hooks as the worktree is created. Check that
+`git -C "/tmp/review-pr-$N" rev-parse HEAD` prints the head SHA you pinned.
 
 For a branch instead of a PR, fetch `origin <branch>` and add the worktree at
 `FETCH_HEAD`.
@@ -69,7 +71,7 @@ Read files in place; don't stage, stash, commit or reformat anything. Report
 never one another reviewer is reading:
 
 ```shell
-git worktree add --detach /tmp/review-mutation "refs/review/pr-$N"
+git -c core.hooksPath=/dev/null worktree add --detach /tmp/review-mutation "refs/review/pr-$N"
 # edit one condition, run the relevant tests, note the result
 git worktree remove --force /tmp/review-mutation
 ```
@@ -79,7 +81,7 @@ uncommitted and untracked changes into it:
 
 ```shell
 cd "$(git rev-parse --show-toplevel)"
-git worktree add --detach /tmp/review-mutation HEAD
+git -c core.hooksPath=/dev/null worktree add --detach /tmp/review-mutation HEAD
 git diff HEAD --binary | git -C /tmp/review-mutation apply --binary --allow-empty
 git ls-files -z --others --exclude-standard \
   | tar --null -T - -cf - | tar -xf - -C /tmp/review-mutation
@@ -87,8 +89,8 @@ git ls-files -z --others --exclude-standard \
 
 A new worktree has no installed dependencies, and installing them can take
 minutes. Install once per mutation worktree and run every mutation there in
-turn, restoring the file (`git checkout -- <file>`) after each. Installing runs
-code from the change: check the Ground rules first.
+turn, restoring the file (`git -c core.hooksPath=/dev/null checkout -- <file>`)
+after each. Installing runs code from the change: check the Ground rules first.
 
 ## Context
 

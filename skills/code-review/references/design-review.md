@@ -231,8 +231,8 @@ author can't tell when the design is done. So:
   between documents are found by a reviewer who follows one object or one pair
   across all of them, not by one reviewer per document. See
   [subagent-briefs.md](subagent-briefs.md), "Design mode: table reviewers".
-- **Give reviewers the findings already open,** as a list to skip. Independence
-  matters less here than not spending the review on what is known.
+- **Give table reviewers the findings already open,** as a list to skip.
+  Independence matters less here than not spending the review on what is known.
 - **Say what was verified.** With many candidates, check every High in the
   documents and the code yourself. If the Mediums were merged and spot-checked
   but not each re-proved, say so, and keep each one's scenario and references in
