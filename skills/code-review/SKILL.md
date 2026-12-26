@@ -247,8 +247,9 @@ Add these only when the change calls for them:
   sections 1 and 2 for Track B, section 3 for Track A, and section 4 for both.
 
 Tests are part of Track A. A test for a fix or feature must reach the changed
-behaviour, check an observable result, and fail if the bug came back. Where
-running PR code is allowed, Track A checks this by experiment in its own
+behaviour, check an observable result, and fail every time if the bug came back,
+not only when random IDs, unspecified ordering or timing happen to expose it.
+Where running PR code is allowed, Track A checks this by experiment in its own
 disposable worktree: flip one condition the change adds, run the relevant tests,
 and treat a test run that still passes as a missing test. When the change
 touches authorization, key rotation, randomness or what leaves the device,
