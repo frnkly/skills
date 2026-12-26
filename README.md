@@ -36,8 +36,9 @@ copy made with `npx skills` is updated with `npx skills update`.
 
 It needs no setup. It reads the project's own `AGENTS.md` or `CLAUDE.md`,
 contributing guide, docs and decision records. Anything they say must never
-happen is treated as a hard rule, and breaking it is Critical. When a change
-edits those files, the review takes its rules from the base branch.
+happen to security, privacy or data is treated as a hard rule, and breaking it
+is Critical. When a change edits those files, the review takes its rules from
+the base branch.
 
 A project with its own code review skill keeps using that one: this skill steps
 aside.

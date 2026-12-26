@@ -150,7 +150,8 @@ owner, name a type, or delete a layer that only forwards calls.
 
 A fixed baseline of code smells from Martin Fowler's _Refactoring_ (chapter 3)
 that applies even when a repo documents no standards. The list is adapted from
-Matt Pocock's code-review skill (see CREDITS.md). Three rules bind it:
+Matt Pocock's code-review skill (see [NOTICE.md](../NOTICE.md)). Three rules
+bind it:
 
 - **The repo wins.** Where a documented repo standard or existing, deliberate
   pattern endorses something a smell would flag, don't flag it.

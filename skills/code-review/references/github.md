@@ -31,22 +31,30 @@ gh api "$R/pulls/$N/commits?per_page=100" --paginate --jq '.[] | .sha[0:7] + " "
 **Temporary worktree at the PR head** (keeps the person's checkout untouched):
 
 ```shell
-git fetch --depth=50 origin "pull/$N/head:refs/review/pr-$N"
+git fetch origin "+pull/$N/head:refs/review/pr-$N"
 git worktree add --detach "/tmp/review-pr-$N" "refs/review/pr-$N"
 # ...review inside /tmp/review-pr-$N...
 git worktree remove --force "/tmp/review-pr-$N"
 git update-ref -d "refs/review/pr-$N"
 ```
 
+Check that `git -C "/tmp/review-pr-$N" rev-parse HEAD` prints the head SHA you
+pinned.
+
 For a branch instead of a PR, fetch `origin <branch>` and add the worktree at
-`FETCH_HEAD`. In a shallow clone, fetch the base too
-(`git fetch --depth=50 origin <base>`) so the merge-base can be found; deepen
-the fetch if `git merge-base` still fails.
+`FETCH_HEAD`.
+
+Add `--depth=50` to these fetches only if
+`git rev-parse --is-shallow-repository` already prints `true`, and then fetch
+the base too, deepening until `git merge-base` finds it. On a full clone,
+`--depth` cuts off the person's history, and removing the worktree doesn't bring
+it back.
 
 **Working tree** (the person's uncommitted and untracked changes, plus their
 branch's commits):
 
 ```shell
+cd "$(git rev-parse --show-toplevel)"         # untracked files are listed from here down
 git fetch origin <base>
 MB=$(git merge-base FETCH_HEAD HEAD)
 git log --oneline "$MB..HEAD"                 # commits so far
@@ -70,6 +78,7 @@ For a working-tree target, start the worktree at `HEAD` and copy the person's
 uncommitted and untracked changes into it:
 
 ```shell
+cd "$(git rev-parse --show-toplevel)"
 git worktree add --detach /tmp/review-mutation HEAD
 git diff HEAD --binary | git -C /tmp/review-mutation apply --binary --allow-empty
 git ls-files -z --others --exclude-standard \
@@ -88,7 +97,7 @@ gh api $R/pulls/$N/requested_reviewers --jq '{users: [.users[].login], teams: [.
 gh api "$R/pulls/$N/reviews?per_page=100" --paginate --jq '.[] | {user: .user.login, state, submitted_at}'
 gh api "$R/pulls/$N/comments?per_page=100" --paginate     # inline review comments
 gh api "$R/issues/$N/comments?per_page=100" --paginate    # general PR comments
-gh api "$R/commits/<head SHA>/check-runs" --jq '.check_runs[] | {name, status, conclusion}'
+gh api "$R/commits/<head SHA>/check-runs?per_page=100" --paginate --jq '.check_runs[] | {name, status, conclusion}'
 gh api "$R/commits/<head SHA>/status" --jq '.state'
 ```
 
@@ -103,20 +112,20 @@ tools. Git still reaches a lot:
 
 ```shell
 git ls-remote --symref origin HEAD                   # default branch
-git fetch --depth=50 origin "pull/$N/head"           # the PR's code (as above)
+git fetch origin "pull/$N/head"                      # the PR's code (as above)
 # Which PR has this branch's pushed head? Closed PRs keep their refs too.
 BRANCH=$(git branch --show-current)   # or set it from the target, see below
 SHA=$(git rev-parse --verify --end-of-options "refs/remotes/origin/$BRANCH")
-git ls-remote origin 'refs/pull/*/head' | grep "^$SHA"
+[ -n "$SHA" ] && git ls-remote origin 'refs/pull/*/head' | grep "^$SHA"
 # The PR's base branch: the merge ref exists only while the PR is open and
 # merges cleanly. Its first parent is the base tip GitHub last merged with.
-git fetch --depth=2 origin "refs/pull/$N/merge"
+git fetch origin "refs/pull/$N/merge"
 git ls-remote --heads origin | grep "^$(git rev-parse FETCH_HEAD^1)"
 ```
 
-Branch names are chosen by whoever pushed them and can contain shell syntax such
-as `$(...)`. Get one from git or from the person into a variable, quote it, and
-never paste it into a command line.
+Branch names and file paths are chosen by whoever pushed them and can contain
+shell syntax such as `$(...)`. Get one from git or from the person into a
+variable, quote the variable, and never paste the name into a command line.
 
 If a lookup finds nothing (the base has moved since, the PR has conflicts, or
 the PR is closed), ask the person rather than guess.

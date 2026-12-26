@@ -35,11 +35,14 @@ HEAD_BRANCH=$(gh api "$R/pulls/$N" --jq .head.ref)
 gh api -X GET "$R/actions/workflows/<workflow file>/runs" \
   -f branch="$HEAD_BRANCH" -F per_page=30 \
   --jq '.workflow_runs[] | {id, event, head_sha, conclusion, created_at}'
-gh api "$R/actions/runs/<run id>/jobs" --jq '.jobs[] | {name, conclusion}'
+gh api "$R/actions/runs/<run id>/jobs?per_page=100" --paginate --jq '.jobs[] | {name, conclusion}'
 # Anything it covers changed since that run?
 git diff --name-only <run head_sha> <head> -- <paths it covers>
 ```
 
+- Runs started by a comment or a schedule are recorded against the default
+  branch, so the branch filter misses them. Look in the PR's comments and commit
+  statuses before calling such a check not run.
 - A passing run with no changes since: it counts. Say which commit it ran on.
 - Changes since, or no run: list it under "Checks to run".
 - A failing run on the current code: a CI failure, handled like any other.

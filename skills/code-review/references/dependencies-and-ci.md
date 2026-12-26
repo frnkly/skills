@@ -54,9 +54,9 @@ schedule, also see [agent-instructions.md](agent-instructions.md) section 3.
   directly inside `run:` shell lines, which allows command injection. They
   should be passed through environment variables.
 - New secrets exposed to forks, logs or artifacts.
-- New label or comment triggers. They run the change's code, so such a job must
-  not load secrets or a protected environment, or produce a release. One that
-  does is Critical.
+- New label or comment triggers. A job they start that checks out or runs the
+  change's code must not load secrets or a protected environment, or produce a
+  release. One that does is Critical.
 - For a PR that updates actions, confirm CI on the current head actually ran
   every workflow that uses them. A green unrelated workflow is not evidence.
 

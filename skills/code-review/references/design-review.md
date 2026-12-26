@@ -93,7 +93,7 @@ Say which threats the doc puts out of scope and whether it says so.
 
 Build one table and write it out: roles down the side, actions across the top,
 across **all phases**, not just the one under review. Roles include every state
-a person or account can be in (pending, invited, lapsed, removed, support,
+a person or account can be in (pending, invited, suspended, removed, support,
 mid-migration, mid-recovery, locked out), every client the design must serve (an
 old build that stays signed in, a second device, a signed-out new device), and
 the caller of every endpoint that needs no session. Fill each cell from the doc
@@ -146,9 +146,8 @@ the object and where the doc says so, or mark it **unspecified** or
   partway (app closed, network lost, a write rejected). Is the state still
   valid, and is there a way to finish or undo it?
 - **Races:** two people, or two devices, acting on the same object at once.
-- **Derived values that can drift:** counters, flags and caches that something
-  destructive trusts. If a drifted counter can trigger a delete, that's a
-  finding.
+- **Derived values that can drift:** totals, flags and caches that something
+  destructive trusts. If a stale one can set off a deletion, that's a finding.
 - **Recovery:** forgotten passwords, lost devices, the last administrator
   leaving, a bad migration. Can each be recovered, and by whom?
 - **Numbers at the design's own target size:** take the sizes the doc states

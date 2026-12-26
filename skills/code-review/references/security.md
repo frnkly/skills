@@ -8,7 +8,7 @@ page.
 ## Severity
 
 Rate by what reaches the wrong place. Use this before the general ladder in
-SKILL.md Step 4.
+SKILL.md Step 4. Where two lines seem to apply, the more specific one wins.
 
 **Critical**
 
@@ -42,11 +42,16 @@ project's languages. A hit is a candidate to prove (SKILL.md Step 5), not a
 finding, and a clean sweep doesn't show the change is safe.
 
 ```shell
+# What to compare. For a working-tree review use the merge-base SHA alone, and
+# search the untracked files too (git ls-files --others --exclude-standard).
+RANGE='<base>...<head>'
+
 # Lines the change adds, outside tests. Arguments are git pathspecs. Adjust the
 # exclusions to how the project names its tests.
 added() {
-  git diff "<base>...<head>" -U0 -- "$@" ':(exclude)*.test.*' ':(exclude)*.spec.*' \
-    ':(exclude)*_test.*' ':(exclude)*test_*' |
+  git diff "$RANGE" -U0 -- "$@" ':(exclude)*.test.*' ':(exclude)*_test.*' \
+    ':(exclude)*.spec.[jt]s' ':(exclude)*.spec.[jt]sx' \
+    ':(exclude,glob)**/test_*.py' |
     grep '^+' | grep -v '^+++'
 }
 
@@ -62,7 +67,7 @@ added . | grep -nE 'verify *[=:] *[Ff]alse|rejectUnauthorized|InsecureSkipVerify
 
 # New network hosts, and new dependencies
 added . | grep -oE 'https?://[a-zA-Z0-9.-]+' | sort -u
-git diff "<base>...<head>" -- '*package.json' '*requirements*.txt' \
+git diff "$RANGE" -- '*package.json' '*requirements*.txt' \
   '*pyproject.toml' '*go.mod' '*Cargo.toml' '*Gemfile'
 ```
 
