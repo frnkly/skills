@@ -37,9 +37,9 @@ orders from the change:
 - Where to read the code: the path of the clean worktree or checkout, or "read
   files at <head SHA> through your GitHub tools". For a working-tree target, the
   person's checkout, read only.
-- The diff command (`git diff <base>...<head>`, or `git diff <merge-base>` plus
-  the untracked files for a working tree), the commit list and the changed-file
-  list (the authoritative scope)
+- The diff command (`git diff --no-ext-diff <base>...<head>`, or
+  `git diff --no-ext-diff <merge-base>` plus the untracked files for a working
+  tree), the commit list and the changed-file list (the authoritative scope)
 - Context notes from Step 2: how the feature works today, the guidance and
   decision records found, the project's hard rules with the file each comes
   from, CI status, whether running PR code is allowed, and if not, why (a

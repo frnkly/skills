@@ -109,9 +109,10 @@ fallbacks when something is unavailable.
 ## Step 1: Pin the target and size the review
 
 1. Resolve the repository, PR number (if any), head SHA, base branch and
-   merge-base. Review the three-dot diff (`git diff <base>...<head>`), so only
-   this change is reviewed, and list its commits. For a **working-tree** target,
-   the change is `git diff <merge-base>` plus the untracked files (see
+   merge-base. Review the three-dot diff
+   (`git diff --no-ext-diff <base>...<head>`), so only this change is reviewed,
+   and list its commits. For a **working-tree** target, the change is
+   `git diff --no-ext-diff <merge-base>` plus the untracked files (see
    [references/github.md](references/github.md)).
 2. Get a clean copy of the head. If the current checkout is already at the head
    and `git status --short` is empty, use it. Otherwise create a temporary

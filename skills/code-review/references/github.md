@@ -49,8 +49,8 @@ the repository runs the PR's hooks as the worktree is created. Check that
 
 For a branch instead of a PR, fetch the base the same way, then
 `origin <branch>`, and add the worktree at `FETCH_HEAD`. If the person's local
-branch has commits that `FETCH_HEAD` doesn't, or was never pushed, use the local
-branch and say so.
+branch is ahead of `FETCH_HEAD`, or was never pushed, use the local branch and
+say so. If the two have diverged, ask which one to review.
 
 Add `--deepen=50` to these fetches only if
 `git rev-parse --is-shallow-repository` already prints `true`, and then fetch
@@ -65,7 +65,7 @@ cd "$(git rev-parse --show-toplevel)"         # untracked files are listed from 
 git fetch origin "+refs/heads/<base>:refs/remotes/origin/<base>"
 MB=$(git merge-base origin/<base> HEAD)
 git log --oneline "$MB..HEAD"                 # commits so far
-git diff "$MB"                                # committed, staged and unstaged changes
+git diff --no-ext-diff "$MB"                                # committed, staged and unstaged changes
 git ls-files --others --exclude-standard      # untracked files: read each in full
 ```
 
@@ -87,7 +87,7 @@ uncommitted and untracked changes into it:
 ```shell
 cd "$(git rev-parse --show-toplevel)"
 git -c core.hooksPath=/dev/null worktree add --detach /tmp/review-mutation HEAD
-git diff --no-ext-diff --no-color HEAD --binary | git -C /tmp/review-mutation apply --binary --allow-empty
+git diff --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ HEAD --binary | git -C /tmp/review-mutation apply --binary --allow-empty
 git ls-files -z --others --exclude-standard \
   | tar --null -T - -cf - | tar -xf - -C /tmp/review-mutation
 ```

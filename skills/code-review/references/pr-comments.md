@@ -52,8 +52,8 @@ earlier markers exist:
 1. Find the newest SHA you trust, from a summary marker or the local record.
    With none, do a full review. Otherwise check it's still in the branch's
    history (`git merge-base --is-ancestor <sha> <head>`).
-   - If it is, focus on `git diff <sha>...<head>`, while checking the new
-     commits didn't break earlier parts of the change.
+   - If it is, focus on `git diff --no-ext-diff <sha>...<head>`, while checking
+     the new commits didn't break earlier parts of the change.
    - If it isn't (the branch was rebased or force-pushed), do a full review.
    - For a `worktree` record, review the whole working-tree change again: the
      uncommitted part has no SHA to diff from.
@@ -80,8 +80,9 @@ earlier markers exist:
    each, with why). Posting never starts them.
 3. If the verdict is approve with nothing new, post the summary anyway. Keep it
    to one line, plus the risk if medium or high, Gaps, steering text, Checks to
-   run and resolved findings, where there are any. That way the PR shows that
-   earlier findings were fixed, and the next re-review knows where to start.
+   run, and pre-existing and resolved findings, where there are any. That way
+   the PR shows that earlier findings were fixed, and the next re-review knows
+   where to start.
 4. Start every comment with its label and end it with its marker:
    - Inline: `Automated review (Critical): `, `(Major)` or `(Minor)`; for a
      design, `(High)`, `(Medium)` or `(Low)`
