@@ -52,7 +52,7 @@ RANGE='<base>...<head>'
 # Lines the change adds, outside tests. Arguments are git pathspecs. Adjust the
 # exclusions to how the project names its tests.
 added() {
-  git diff "$RANGE" -U0 -- "$@" ':(exclude)*.test.*' ':(exclude)*_test.*' \
+  git diff --no-ext-diff --no-color "$RANGE" -U0 -- "$@" ':(exclude)*.test.*' ':(exclude)*_test.*' \
     ':(exclude)*.spec.[jt]s' ':(exclude)*.spec.[jt]sx' \
     ':(exclude,glob)**/test_*.py' |
     grep '^+' | grep -v '^+++'
@@ -70,7 +70,7 @@ added . | grep -nE 'verify *[=:] *[Ff]alse|rejectUnauthorized|InsecureSkipVerify
 
 # New network hosts, and new dependencies
 added . | grep -oE 'https?://[a-zA-Z0-9.-]+' | sort -u
-git diff "$RANGE" -- '*package.json' '*requirements*.txt' \
+git diff --no-ext-diff --no-color "$RANGE" -- '*package.json' '*requirements*.txt' \
   '*pyproject.toml' '*go.mod' '*Cargo.toml' '*Gemfile'
 ```
 

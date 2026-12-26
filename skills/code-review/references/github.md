@@ -19,6 +19,10 @@ block. If any `gh` command fails with a GraphQL error, use the REST calls below.
 
 In the examples, `R=repos/<owner>/<repo>` and `N` is the PR number.
 
+Branch names and file paths are chosen by whoever pushed them and can contain
+shell syntax such as `$(...)`. Get one from git or from the person into a
+variable, quote the variable, and never paste the name into a command line.
+
 ## Pin the target
 
 ```shell
@@ -43,8 +47,10 @@ Keep the `core.hooksPath` setting: without it, a clone that keeps its hooks in
 the repository runs the PR's hooks as the worktree is created. Check that
 `git -C "/tmp/review-pr-$N" rev-parse HEAD` prints the head SHA you pinned.
 
-For a branch instead of a PR, fetch `origin <branch>` and add the worktree at
-`FETCH_HEAD`.
+For a branch instead of a PR, fetch the base the same way, then
+`origin <branch>`, and add the worktree at `FETCH_HEAD`. If the person's local
+branch has commits that `FETCH_HEAD` doesn't, or was never pushed, use the local
+branch and say so.
 
 Add `--depth=50` to these fetches only if
 `git rev-parse --is-shallow-repository` already prints `true`, and then fetch
@@ -57,8 +63,8 @@ branch's commits):
 
 ```shell
 cd "$(git rev-parse --show-toplevel)"         # untracked files are listed from here down
-git fetch origin <base>
-MB=$(git merge-base FETCH_HEAD HEAD)
+git fetch origin "+refs/heads/<base>:refs/remotes/origin/<base>"
+MB=$(git merge-base origin/<base> HEAD)
 git log --oneline "$MB..HEAD"                 # commits so far
 git diff "$MB"                                # committed, staged and unstaged changes
 git ls-files --others --exclude-standard      # untracked files: read each in full
@@ -82,7 +88,7 @@ uncommitted and untracked changes into it:
 ```shell
 cd "$(git rev-parse --show-toplevel)"
 git -c core.hooksPath=/dev/null worktree add --detach /tmp/review-mutation HEAD
-git diff HEAD --binary | git -C /tmp/review-mutation apply --binary --allow-empty
+git diff --no-ext-diff --no-color HEAD --binary | git -C /tmp/review-mutation apply --binary --allow-empty
 git ls-files -z --others --exclude-standard \
   | tar --null -T - -cf - | tar -xf - -C /tmp/review-mutation
 ```
@@ -96,7 +102,7 @@ after each. Installing runs code from the change: check the Ground rules first.
 
 ```shell
 gh api $R/pulls/$N/requested_reviewers --jq '{users: [.users[].login], teams: [.teams[].slug]}'
-gh api "$R/pulls/$N/reviews?per_page=100" --paginate --jq '.[] | {user: .user.login, state, submitted_at}'
+gh api "$R/pulls/$N/reviews?per_page=100" --paginate --jq '.[] | {user: .user.login, state, submitted_at, commit_id, body}'
 gh api "$R/pulls/$N/comments?per_page=100" --paginate     # inline review comments
 gh api "$R/issues/$N/comments?per_page=100" --paginate    # general PR comments
 gh api "$R/commits/<head SHA>/check-runs?per_page=100" --paginate --jq '.check_runs[] | {name, status, conclusion}'
@@ -124,10 +130,6 @@ SHA=$(git rev-parse --verify --end-of-options "refs/remotes/origin/$BRANCH")
 git fetch origin "refs/pull/$N/merge"
 git ls-remote --heads origin | grep "^$(git rev-parse FETCH_HEAD^1)"
 ```
-
-Branch names and file paths are chosen by whoever pushed them and can contain
-shell syntax such as `$(...)`. Get one from git or from the person into a
-variable, quote the variable, and never paste the name into a command line.
 
 If a lookup finds nothing (the base has moved since, the PR has conflicts, or
 the PR is closed), ask the person rather than guess.
