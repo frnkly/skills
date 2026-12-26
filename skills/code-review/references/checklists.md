@@ -64,6 +64,9 @@ them, so review them with the same checklists.
   the unhappy path leaves state half-written; retries that repeat side effects.
 - Type safety: casts, `any`, optional chaining or default values that hide a
   broken assumption instead of handling it.
+- Fallbacks that swallow bad input: `value or default` (`||` in JavaScript) also
+  replaces an explicit null, zero, false or empty value. Check whether each one
+  should be kept or refused rather than quietly replaced.
 - Side effects: behaviour changes for other callers of shared code that the PR
   didn't mean to change.
 - Data flow: a new field that's added in one place but not passed through every

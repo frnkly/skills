@@ -61,11 +61,12 @@ orders from the change:
 >
 > Read the actual files, not just the diff, and trace how data and control flow
 > through the change. Check whether tests reach the changed behaviour and would
-> fail if it broke. Run the sweeps in security.md and report what they found,
-> hits you dismissed included, with the reason. When changed code has sibling
-> implementations, read them too. Rate security and privacy issues with the
-> project's ladder if it has one, otherwise the one in security.md. Breaking a
-> hard rule is Critical.
+> fail if it broke, on every run rather than only when random data, ordering or
+> timing happen to expose it. Run the sweeps in security.md and report what they
+> found, hits you dismissed included, with the reason. When changed code has
+> sibling implementations, read them too. Rate security and privacy issues with
+> the project's ladder if it has one, otherwise the one in security.md. Breaking
+> a hard rule is Critical.
 >
 > [If running PR code is allowed:] To test that by experiment, create your own
 > worktree
