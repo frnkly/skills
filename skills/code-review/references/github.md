@@ -52,11 +52,10 @@ For a branch instead of a PR, fetch the base the same way, then
 branch has commits that `FETCH_HEAD` doesn't, or was never pushed, use the local
 branch and say so.
 
-Add `--depth=50` to these fetches only if
+Add `--deepen=50` to these fetches only if
 `git rev-parse --is-shallow-repository` already prints `true`, and then fetch
-the base too, deepening until `git merge-base` finds it. On a full clone,
-`--depth` cuts off the person's history, and removing the worktree doesn't bring
-it back.
+the base too, deepening until `git merge-base` finds it. Never use `--depth`: it
+cuts off the person's history, and removing the worktree doesn't bring it back.
 
 **Working tree** (the person's uncommitted and untracked changes, plus their
 branch's commits):
