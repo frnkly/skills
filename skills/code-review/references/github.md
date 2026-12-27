@@ -121,22 +121,22 @@ as below, and always quote the variable.
 
 ```shell
 # Each open PR's changed files, most recently updated first. Run once per review.
-LISTS=$(mktemp -d)
+LISTS=$(mktemp -d) && mkdir "$LISTS/prs"
 gh api "$R/pulls?state=open&sort=updated&direction=desc&per_page=100" \
   --jq '.[] | "\(.number)\t\(.title)"' > "$LISTS/open" \
   || echo "Open PRs not read"
 while IFS="$(printf '\t')" read -r M TITLE; do
   [ "$M" = "$N" ] && continue
   gh api "$R/pulls/$M/files?per_page=100" --paginate --jq '.[].filename' \
-    > "$LISTS/$M" || { echo "PR $M: not read"; continue; }
-  printf 'PR %s: %s (%s files)\n' "$M" "$TITLE" "$(wc -l < "$LISTS/$M")"
+    > "$LISTS/prs/$M" || { echo "PR $M: not read"; continue; }
+  printf 'PR %s: %s (%s files)\n' "$M" "$TITLE" "$(wc -l < "$LISTS/prs/$M")"
 done < "$LISTS/open"
 
 # Which of them change this file? Repeat for each finding.
 IFS= read -r FILE <<'END_OF_PATH'
 <path>
 END_OF_PATH
-(cd "$LISTS" && grep -lxF -- "$FILE" [0-9]*)
+(cd "$LISTS/prs" && grep -rlxF -- "$FILE" .)
 
 # Commits on the base since this branch was cut
 BASE=$(gh api "$R/pulls/$N" --jq .base.ref)    # no PR: read it in like FILE
@@ -146,9 +146,9 @@ git log --oneline "$(git merge-base FETCH_HEAD "$HEAD_SHA")..FETCH_HEAD" -- "$FI
 ```
 
 `grep` prints the numbers of the matching PRs. For the rest, read the titles,
-and the lists in `$LISTS`, for PRs in the same feature. This makes one request
-per open PR and stops at 100 PRs: if there are that many, say that older ones
-weren't checked.
+and the lists in `$LISTS/prs`, for PRs in the same feature. This makes one
+request per open PR and stops at 100 PRs: if there are that many, say that older
+ones weren't checked.
 
 ## Without the GitHub API
 
