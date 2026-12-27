@@ -347,7 +347,7 @@ High
 - H1. Title. Scenario, with the doc section (and code location). Why it ranks
   High. Decision: option A, option B; recommended: A. [Fix under way: ...] (track)
 Medium
-- ...
+- M1. ... [Fix under way: ...] (track)
 Low
 - ...
 Questions

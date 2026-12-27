@@ -114,30 +114,41 @@ your GitHub tools.
 
 ## Work already under way
 
-For each finding, set `FILE` to the path where the fix belongs (SKILL.md Step 5,
-"Is someone already fixing it?"). Keep it in a quoted variable: paths can
-contain shell syntax.
+For each finding, search for the path where the fix belongs (SKILL.md Step 5,
+"Is someone already fixing it?"). Paths and branch names can contain quotes and
+other shell syntax, so never paste one into a command. Read it into a variable,
+as below, and always quote the variable.
 
 ```shell
-FILE='<path>'
-# Open PRs that change the file, most recently updated first
+# Each open PR's changed files, most recently updated first. Run once per review.
+LISTS=$(mktemp -d)
 gh api "$R/pulls?state=open&sort=updated&direction=desc&per_page=100" \
-  --jq '.[] | "\(.number)\t\(.title)"' > /tmp/open-prs.txt \
+  --jq '.[] | "\(.number)\t\(.title)"' > "$LISTS/open" \
   || echo "Open PRs not read"
 while IFS="$(printf '\t')" read -r M TITLE; do
   [ "$M" = "$N" ] && continue
-  FILES=$(gh api "$R/pulls/$M/files?per_page=100" --paginate --jq '.[].filename') \
-    || { echo "PR $M: not read"; continue; }
-  printf '%s\n' "$FILES" | grep -qxF -- "$FILE" && printf 'PR %s: %s\n' "$M" "$TITLE"
-done < /tmp/open-prs.txt
+  gh api "$R/pulls/$M/files?per_page=100" --paginate --jq '.[].filename' \
+    > "$LISTS/$M" || { echo "PR $M: not read"; continue; }
+  printf 'PR %s: %s (%s files)\n' "$M" "$TITLE" "$(wc -l < "$LISTS/$M")"
+done < "$LISTS/open"
+
+# Which of them change this file? Repeat for each finding.
+IFS= read -r FILE <<'END_OF_PATH'
+<path>
+END_OF_PATH
+(cd "$LISTS" && grep -lxF -- "$FILE" [0-9]*)
+
 # Commits on the base since this branch was cut
-git fetch origin <base>
-git log --oneline "$(git merge-base FETCH_HEAD <head SHA>)..FETCH_HEAD" -- "$FILE"
+BASE=$(gh api "$R/pulls/$N" --jq .base.ref)    # no PR: read it in like FILE
+HEAD_SHA=<head SHA>    # the one you pinned in Step 1
+git fetch origin "refs/heads/$BASE"
+git log --oneline "$(git merge-base FETCH_HEAD "$HEAD_SHA")..FETCH_HEAD" -- "$FILE"
 ```
 
-This makes one request per open PR. With several findings, save each PR's file
-list once and search it for every path. The list stops at 100 PRs: if it's full,
-say that older ones weren't checked.
+`grep` prints the numbers of the matching PRs. For the rest, read the titles,
+and the lists in `$LISTS`, for PRs in the same feature. This makes one request
+per open PR and stops at 100 PRs: if there are that many, say that older ones
+weren't checked.
 
 ## Without the GitHub API
 
