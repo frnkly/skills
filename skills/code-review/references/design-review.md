@@ -28,6 +28,9 @@ break. In a design, the missing thing is often the finding.
   fix later (see "Ranking").
 - **Fixes.** Instead of the smallest fix, each finding ends with a decision to
   make, with options and a recommendation.
+- **Work already under way (Step 5).** Check the High and Medium findings. When
+  a finding comes from existing code, look for a fix to that code, and recommend
+  that the design name what has to be released before it ships.
 - **Verdict and output (Steps 7 and 8).** Approve or revise. The output adds
   "What is solid", the threat model, what is left unspecified, and what was not
   verified.
@@ -342,9 +345,9 @@ Roots
 
 High
 - H1. Title. Scenario, with the doc section (and code location). Why it ranks
-  High. Decision: option A, option B; recommended: A. (track)
+  High. Decision: option A, option B; recommended: A. [Fix under way: ...] (track)
 Medium
-- ...
+- M1. ... [Fix under way: ...] (track)
 Low
 - ...
 Questions

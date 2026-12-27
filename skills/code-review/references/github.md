@@ -112,6 +112,44 @@ To read a base-branch version of a guidance file (see "A change can't set its
 own rules"): `git show origin/<base>:<path>`, or read it at the base ref through
 your GitHub tools.
 
+## Work already under way
+
+For each finding, search for the path where the fix belongs (SKILL.md Step 5,
+"Is someone already fixing it?"). Paths and branch names can contain quotes and
+other shell syntax, so never paste one into a command. Read it into a variable,
+as below, and always quote the variable.
+
+```shell
+# Each open PR's changed files, most recently updated first. Run once per review.
+LISTS=$(mktemp -d) && mkdir "$LISTS/prs"
+gh api "$R/pulls?state=open&sort=updated&direction=desc&per_page=100" \
+  --jq '.[] | "\(.number)\t\(.title)"' > "$LISTS/open" \
+  || echo "Open PRs not read"
+while IFS="$(printf '\t')" read -r M TITLE; do
+  [ "$M" = "$N" ] && continue
+  gh api "$R/pulls/$M/files?per_page=100" --paginate --jq '.[].filename' \
+    > "$LISTS/prs/$M" || { echo "PR $M: not read"; continue; }
+  printf 'PR %s: %s (%s files)\n' "$M" "$TITLE" "$(wc -l < "$LISTS/prs/$M")"
+done < "$LISTS/open"
+
+# Which of them change this file? Repeat for each finding.
+IFS= read -r FILE <<'END_OF_PATH'
+<path>
+END_OF_PATH
+(cd "$LISTS/prs" && grep -rlxF -- "$FILE" .)
+
+# Commits on the base since this branch was cut
+BASE=$(gh api "$R/pulls/$N" --jq .base.ref)    # no PR: read it in like FILE
+HEAD_SHA=<head SHA>    # the one you pinned in Step 1
+git fetch origin "refs/heads/$BASE"
+git log --oneline "$(git merge-base FETCH_HEAD "$HEAD_SHA")..FETCH_HEAD" -- "$FILE"
+```
+
+`grep` prints the numbers of the matching PRs. For the rest, read the titles,
+and the lists in `$LISTS/prs`, for PRs in the same feature. This makes one
+request per open PR and stops at 100 PRs: if there are that many, say that older
+ones weren't checked.
+
 ## Without the GitHub API
 
 Engineers' own machines often have `git` over SSH but no `gh` and no GitHub
@@ -139,6 +177,7 @@ What git can't reach, and what to do instead:
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | PR description and linked task | Look for a task link in the commit messages and branch name, read it with your tools if you can, and ask the person for the PR's description. |
 | Earlier reviews and comments   | Use the local review record ([pr-comments.md](pr-comments.md)) and ask the person about open concerns. Add "history not read" to `Gaps`.      |
+| Open PRs that fix a finding    | Check the base branch with `git log`, and ask the person. Add "open PRs not checked" to `Gaps`.                                               |
 | CI results and labels          | Add "CI not checked" to `Gaps`. Still recommend checks by the files changed, and say you couldn't see whether one has already run.            |
 | Posting (`post`)               | Write the comments to a file for the person to post ([pr-comments.md](pr-comments.md)).                                                       |
 
