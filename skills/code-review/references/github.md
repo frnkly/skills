@@ -112,6 +112,33 @@ To read a base-branch version of a guidance file (see "A change can't set its
 own rules"): `git show origin/<base>:<path>`, or read it at the base ref through
 your GitHub tools.
 
+## Work already under way
+
+For each finding, set `FILE` to the path where the fix belongs (SKILL.md Step 5,
+"Is someone already fixing it?"). Keep it in a quoted variable: paths can
+contain shell syntax.
+
+```shell
+FILE='<path>'
+# Open PRs that change the file, most recently updated first
+gh api "$R/pulls?state=open&sort=updated&direction=desc&per_page=100" \
+  --jq '.[] | "\(.number)\t\(.title)"' > /tmp/open-prs.txt \
+  || echo "Open PRs not read"
+while IFS="$(printf '\t')" read -r M TITLE; do
+  [ "$M" = "$N" ] && continue
+  FILES=$(gh api "$R/pulls/$M/files?per_page=100" --paginate --jq '.[].filename') \
+    || { echo "PR $M: not read"; continue; }
+  printf '%s\n' "$FILES" | grep -qxF -- "$FILE" && printf 'PR %s: %s\n' "$M" "$TITLE"
+done < /tmp/open-prs.txt
+# Commits on the base since this branch was cut
+git fetch origin <base>
+git log --oneline "$(git merge-base FETCH_HEAD <head SHA>)..FETCH_HEAD" -- "$FILE"
+```
+
+This makes one request per open PR. With several findings, save each PR's file
+list once and search it for every path. The list stops at 100 PRs: if it's full,
+say that older ones weren't checked.
+
 ## Without the GitHub API
 
 Engineers' own machines often have `git` over SSH but no `gh` and no GitHub
@@ -139,6 +166,7 @@ What git can't reach, and what to do instead:
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | PR description and linked task | Look for a task link in the commit messages and branch name, read it with your tools if you can, and ask the person for the PR's description. |
 | Earlier reviews and comments   | Use the local review record ([pr-comments.md](pr-comments.md)) and ask the person about open concerns. Add "history not read" to `Gaps`.      |
+| Open PRs that fix a finding    | Check the base branch with `git log`, and ask the person. Add "open PRs not checked" to `Gaps`.                                               |
 | CI results and labels          | Add "CI not checked" to `Gaps`. Still recommend checks by the files changed, and say you couldn't see whether one has already run.            |
 | Posting (`post`)               | Write the comments to a file for the person to post ([pr-comments.md](pr-comments.md)).                                                       |
 
